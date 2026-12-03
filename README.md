@@ -1,34 +1,16 @@
-# taskman — Linux & macOS Terminal Task Manager
+# taskman
 
-A fast, zero-runtime-dependency terminal tool inspired by **Windows Task Manager**, built in Rust for **macOS** and **Linux**. Just build/download the single binary, run `taskman`, and inspect your system live.
+**A fast, single-binary Task Manager for your terminal on macOS and Linux.**
 
-## Features
+[![Release](https://img.shields.io/github/v/release/jacob-101/taskman?style=flat-square)](https://github.com/jacob-101/taskman/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-blue?style=flat-square)](https://github.com/jacob-101/taskman)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
-1. **System Usage (`1:Overview` & `2:Processes`)**
-   - Live CPU utilization gauge + 60-tick sparkline + physical/logical core counts
-   - Load average, uptime, network RX/TX rates, mounted disk usage
-   - Full Windows-Task-Manager-style process list with live search (`/`), sorting (`CPU %`, `Memory`, `PID`, `Name`), and `End Task` (`k` -> `SIGTERM` / `SIGKILL`)
-2. **Files Sorted Based on Size (`4:Files by Size`)**
-   - Fast background directory scanner sorted largest-first by default
-   - Relative size bar, % share of scanned total, file extension, modified timestamp, and full path
-   - Drill into folders (`Enter`), go up (`Backspace`), enter any custom path (`p`), jump to Home (`~`), toggle hidden files (`h`), or filter (`/`)
-3. **Device BIOS & Firmware Stats (`5:BIOS & System`)**
-   - **macOS**: Boot ROM / iBoot System Firmware Version, OS Loader Version, Model Name & Identifier, Chip/SoC, Hardware UUID, Serial Number, SIP Status, Activation Lock, Firmware Build Date
-   - **Linux**: SMBIOS/DMI (`sysfs /sys/class/dmi/id`), BIOS Vendor/Version/Date, UEFI vs Legacy Boot Mode, Secure Boot status, Board/Chassis info, CPU family/stepping/microcode, VT-x/AMD-V virtualization
-4. **Battery Health, Condition, and Generation — Color-Coded (`6:Battery`)**
-   - **Color-coded Health %** (`Excellent` LightGreen ≥90%, `Good` Green ≥80%, `Fair` Yellow ≥65%, `Poor/Service Soon` LightRed 50–64%, `Critical` Red <50%)
-   - **Color-coded Condition** badge (`Normal`, `Service Recommended`, `Replace Now`, etc.)
-   - **Color-coded Battery Generation & Age**: decodes manufacture date (SBS `ManufactureDate` on macOS / `sysfs` on Linux), calculates battery age, classifies generation tier (`Current Gen`, `Recent Gen`, `Aging Gen`, `Legacy Gen`), and shows chemistry, cycle count lifecycle, voltage, amperage, watts, temperature, and AC adapter details
-   - Gracefully reports `AC / Desktop` status on desktops without an internal battery (e.g., Mac mini, Linux workstations)
-5. **Internal Memory Stats (`3:Memory`)**
-   - Physical RAM & Swap gauges + 60-tick utilization sparkline
-   - Memory pressure indicator & detailed segment breakdown (`Active`, `Inactive`, `Wired / Kernel Slab`, `Compressed`, `File Cache / Buffers`, `Purgeable`, `Page-ins / Page-outs`)
-   - Hardware memory modules (`LPDDR5` / `DDR5` / `DDR4`, capacity, manufacturer, speed)
-   - Top memory-consuming processes
+Inspired by **Windows Task Manager** — download once, run `taskman`, and inspect live system usage, largest files, BIOS/firmware stats, color-coded battery health & generation, and internal memory telemetry with zero runtime dependencies.
 
-## Quick Start
+---
 
-### One-Line Install (macOS & Linux)
+## Install
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/jacob-101/taskman/main/install.sh | sh
@@ -40,51 +22,95 @@ Then run:
 taskman
 ```
 
-You can also customize the install directory or pin a version:
+<details>
+<summary>Installer options &amp; building from source</summary>
+
+Install into a custom directory (for example `/usr/local/bin`) or pin a release tag:
 
 ```sh
-TASKMAN_INSTALL_DIR=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/jacob-101/taskman/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/jacob-101/taskman/main/install.sh | TASKMAN_INSTALL_DIR=/usr/local/bin sh
+curl -fsSL https://raw.githubusercontent.com/jacob-101/taskman/main/install.sh | TASKMAN_VERSION=v0.1.0 sh
 ```
 
-### Build & Install from Source
+Or build locally with Rust (`1.84+`):
 
 ```sh
 git clone https://github.com/jacob-101/taskman.git
 cd taskman
 ./install.sh
-taskman
 ```
 
-Or run directly with Cargo:
+</details>
 
-```bash
-cargo run --release
-```
+---
 
-### CLI Options
+## What It Shows
+
+| Tab | View | Highlights |
+| --- | --- | --- |
+| `1` | **Overview** | Live CPU sparkline, memory & battery cards, system uptime/load/network, top processes, and largest files at a glance |
+| `2` | **Processes** | Task Manager process table with live filtering (`/`), sorting (`CPU %`, `Memory`, `PID`, `Name`), and `End Task` (`k` → `SIGTERM` / `SIGKILL`) |
+| `3` | **Memory** | RAM & Swap gauges, 60-tick history, memory pressure, segment breakdown (`Active`, `Inactive`, `Wired/Kernel`, `Compressed`, `Cache/Buffers`), and DIMM/LPDDR hardware specs |
+| `4` | **Files by Size** | Fast background scanner sorted largest-first with relative size bars, % share, extension, modified time, and folder navigation |
+| `5` | **BIOS & System** | Boot ROM / UEFI / iBoot version, firmware build date, boot mode, SIP / Secure Boot status, board/CPU details, and toggleable Serial/UUID masking (`x`) |
+| `6` | **Battery** | Color-coded **Health %**, **Condition** badge, and **Generation / Age** tier decoded from manufacture date & chemistry, plus cycle count, watts, voltage, current, and temperature |
+
+### Battery Color Scale
+
+- **Health**: `Excellent` (≥90% · Light Green) · `Good` (≥80% · Green) · `Fair` (≥65% · Yellow) · `Poor / Service Soon` (50–64% · Light Red) · `Critical` (<50% · Red)
+- **Generation**: `Current Gen` (<1.5 yrs · Light Green) · `Recent Gen` (1.5–3 yrs · Cyan) · `Aging Gen` (3–5 yrs · Yellow) · `Legacy Gen` (5+ yrs · Red)
+- Desktops without an internal battery (such as Mac mini or Linux workstations) display a clean **AC / Desktop** status view.
+
+---
+
+## CLI Usage
 
 ```text
 taskman [OPTIONS] [PATH]
 
+Options:
   -t, --tab <TAB>        Start on tab: overview, processes, memory, files, bios, battery
-  -p, --path <PATH>      Initial directory to scan for Files Sorted by Size
+  -p, --path <PATH>      Directory to scan in Files by Size (default: current directory)
   -i, --interval <MS>    Refresh interval in milliseconds (default: 1000)
-  -s, --snapshot         Print a one-shot colorized summary to stdout and exit
+  -s, --snapshot         Print a one-shot colorized report to stdout and exit
   -h, --help             Show help
   -V, --version          Print version
 ```
 
-### Keybindings
+Examples:
+
+```sh
+taskman --tab files --path ~    # Scan your home directory sorted by largest files
+taskman --tab battery           # Jump straight to battery health & generation
+taskman --snapshot              # Print a quick colorized summary to stdout
+```
+
+---
+
+## Keyboard Shortcuts
 
 | Key | Action |
 | --- | --- |
 | `1` – `6` / `Tab` / `←` `→` | Switch tabs |
 | `↑` `↓` / `j` `k` / `PgUp` `PgDn` | Navigate table rows |
-| `s` | Cycle sort order (Processes or Files) |
-| `/` | Live filter (Processes or Files) |
-| `k` | End selected process (Processes tab) |
-| `p` / `~` / `h` | Custom path / Home / Toggle hidden files (Files tab) |
-| `Enter` / `Backspace` | Scan parent of selected file / Go up a directory (Files tab) |
-| `x` | Toggle masking of Serial Numbers & Hardware UUID |
-| `Space` / `r` | Pause/resume live updates / Force refresh |
-| `?` / `q` | Help / Quit |
+| `s` | Cycle sort order (`Processes` or `Files`) |
+| `/` | Live filter (`Processes` or `Files`) |
+| `k` | End selected process (`Processes` tab) |
+| `p` / `~` / `h` | Enter custom path / Jump to `$HOME` / Toggle dotfiles (`Files` tab) |
+| `Enter` / `Backspace` | Scan selected file's folder / Go to parent folder (`Files` tab) |
+| `x` | Mask or unmask Serial Number & Hardware UUID (`BIOS` / `Battery` tabs) |
+| `Space` / `r` | Pause or resume live updates / Force refresh |
+| `?` / `q` | Toggle help / Quit |
+
+---
+
+## Platform Data Sources
+
+- **macOS**: `sysinfo`, `vm_stat`, `sysctl`, `system_profiler` (`SPHardwareDataType`, `SPPowerDataType`, `SPMemoryDataType`), `ioreg` (`IOPlatformExpertDevice`, `AppleSmartBattery`), `pmset`, `csrutil`
+- **Linux**: `sysinfo`, `/proc/meminfo`, `/proc/cpuinfo`, `/sys/class/dmi/id/*`, `/sys/firmware/efi`, `/sys/class/power_supply/*`, `dmidecode` (optional)
+
+---
+
+## License
+
+[MIT](LICENSE)
